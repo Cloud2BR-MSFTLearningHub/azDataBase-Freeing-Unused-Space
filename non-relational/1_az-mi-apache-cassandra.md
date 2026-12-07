@@ -29,11 +29,7 @@ CREATE TABLE my_table (id UUID PRIMARY KEY, data TEXT) WITH compression = {'clas
 
 ## Index Optimization
 
-> Regularly rebuild or reorganize indexes. Rebuild indexes periodically
-
-```sql
-REBUILD INDEX my_index;
-```
+> Evaluate index design and query patterns before performing maintenance. `REBUILD INDEX` is not a Cassandra CQL statement. For supported administrative commands and restrictions, see [DBA commands](https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/dba-commands) and [management operations](https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/management-operations). Do not run manual compaction outside the configured strategy.
 
 ## Cleaning Up Unused Data
 
@@ -43,13 +39,13 @@ REBUILD INDEX my_index;
 CREATE TABLE my_table (id UUID PRIMARY KEY, data TEXT) WITH default_time_to_live = 86400;
 ```
 
-The value 86400 in the context of the default_time_to_live setting for Apache Cassandra represents the Time to Live (TTL) for data in seconds. Specifically, 86400 seconds is equivalent to 24 hours (1 day). This means that any data inserted into the table will automatically be deleted after 24 hours.
+The value 86400 sets a default TTL of one day in seconds. Expiration creates tombstones; physical reclamation depends on compaction and other service conditions and is not immediate.
 
 ```
 86400 seconds = 24 hours = 1 day
 ```
 
-> So, when you set default_time_to_live = 86400, it ensures that data in the table will expire and be removed after one day. If you want to set a different TTL, you can adjust this value accordingly. For example:
+> Choose TTL only after checking retention and recovery requirements. Other examples:
 
 ```
 3600 seconds = 1 hour

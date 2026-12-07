@@ -1,13 +1,15 @@
+-- Data files only. Use sys.dm_db_log_space_usage for transaction log usage.
 WITH SpaceInfo AS (
     SELECT 
         file_id,
         type_desc,
         name AS file_name,
         physical_name,
-        size * 8 / 1024 AS size_mb,
-        FILEPROPERTY(name, 'SpaceUsed') * 8 / 1024 AS space_used_mb
+        CAST(size AS bigint) * 8.0 / 1024 AS size_mb,
+        CAST(FILEPROPERTY(name, 'SpaceUsed') AS bigint) * 8.0 / 1024 AS space_used_mb
     FROM 
         sys.database_files
+    WHERE type = 0
 )
 SELECT 
     db_name.database_name,

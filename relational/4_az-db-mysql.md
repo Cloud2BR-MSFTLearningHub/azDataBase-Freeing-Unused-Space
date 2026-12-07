@@ -10,6 +10,8 @@ Last updated: 2025-07-16
 
 > To optimize Azure Database for MySQL, you can:
 
+> Deleting or reorganizing data does not reduce provisioned flexible-server storage, which [cannot be decreased](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-limitations). Test maintenance, locking, temporary disk requirements, and recovery before running it.
+
 <details>
 <summary><b>Table of Content </b> (Click to expand)</summary>
 
@@ -21,7 +23,7 @@ Last updated: 2025-07-16
 
 ## Data Compression
 
-> Use MySQL's compression features to save space:
+> Evaluate MySQL compression against engine and version support and the workload; savings are not guaranteed:
 
  ```sql
  ALTER TABLE YourTableName ROW_FORMAT=COMPRESSED;
@@ -29,7 +31,7 @@ Last updated: 2025-07-16
 
 ## Index Optimization
 
-> Regularly rebuild or reorganize indexes to keep the database performing well:
+> Consider `OPTIMIZE TABLE` only when justified by measured table and workload behavior; it can rebuild data and consume resources:
 
 ```sql
 OPTIMIZE TABLE YourTableName;

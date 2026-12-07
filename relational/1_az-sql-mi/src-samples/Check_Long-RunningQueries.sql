@@ -9,6 +9,6 @@
       blocking_session_id
   FROM 
       sys.dm_exec_requests
-  WHERE 
-      status = 'running'
-  ORDER BY
+  WHERE
+      session_id <> @@SPID
+  ORDER BY start_time ASC;

@@ -25,7 +25,7 @@ Last updated: 2025-07-16
 
 ## Index Optimization
 
-> Customize indexing policies to optimize performance. Customize indexing policies using the Azure Portal or SDK. Example:
+> For the API for NoSQL, evaluate indexing policies against query needs, storage, and request-unit consumption. The following example retains the default wildcard inclusion and does not by itself demonstrate a reduction in indexed data:
 
  ```json
  {
@@ -42,7 +42,7 @@ Last updated: 2025-07-16
 
 ## Archiving Old Data
 
-> Move old data to an archive database. Use Azure Data Factory to move old data to an archive storage solution.
+> Evaluate archival and TTL against retention and recovery requirements. A copy operation alone does not remove source data; verify the archive before any deletion. See [time to live](https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/time-to-live).
 
 <!-- START BADGE -->
 <div align="center">

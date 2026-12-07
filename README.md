@@ -11,7 +11,7 @@ Last updated: 2025-07-16
 > [!IMPORTANT]
 > Please note that `these demos are intended as a guide and are based on my personal experiences. For official guidance, support, or more detailed information, please refer to Microsoft's official documentation or contact Microsoft directly`: [Microsoft Sales and Support](https://support.microsoft.com/contactus?ContactUsExperienceEntryPointAssetId=S.HP.SMC-HOME)
 
-> Microsoft offers a variety of database solutions, both relational and non-relational. Quick overview about strategies for managing and reducing their size, ensuring optimal performance and efficient use of storage resources. It's essential to `follow best practices and monitor the operation to avoid potential issues like long-running commands or blocking sessions`.
+> Microsoft offers a variety of database solutions, both relational and non-relational. This guide explores service-specific capacity management; reducing size does not necessarily improve performance or reduce the provisioned storage bill. Test changes, plan recovery, and monitor blocking and resource usage.
 
 <details>
 <summary><b>List of References </b> (Click to expand)</summary>
@@ -45,14 +45,14 @@ Last updated: 2025-07-16
 
 > General Strategies for All Databases:
 
-- **Archiving Old Data**: Move old or rarely accessed data to an archive database or storage solution. Reduces the size of the active database, improving performance and manageability. `Use SQL Server's built-in tools or third-party solutions to archive data based on specific criteria (e.g., date, usage).`
+- **Archiving Old Data**: Move eligible data to an archive according to retention and recovery requirements.
 - **Data Compression**: Apply data compression techniques to reduce storage space.
 - **Partitioning Tables**: Split large tables into smaller, more manageable pieces.
-- **Index Optimization**: Regularly rebuild or reorganize indexes to reduce fragmentation.
+- **Index Optimization**: Review index usage and workload performance; rebuild or reorganize only when justified.
 - **Removing Unused Indexes**: Identify and remove indexes that are not being used.
 - **Cleaning Up Unused Data**: Regularly delete or archive unused or obsolete data.
 - **Monitoring and Maintenance**: Regularly monitor database size and performance, and perform maintenance tasks.
-- **Using Filegroups**: Distribute database objects across multiple filegroups to improve performance and manageability.
+- **Using Filegroups**: Where supported, consider filegroups for workload-specific management needs.
 
 <div align="center">
   <img src="https://github.com/user-attachments/assets/81d088ab-da80-4643-9c2c-2558709c90ff" alt="Centered Image" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>
@@ -64,8 +64,8 @@ From [Managing database file space in Azure SQL Database](https://learn.microsof
 
 | **Category**             | **Recommendation**                                                                                                                                                                                                 |
 |--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Regular Maintenance**  | Perform regular database maintenance tasks such as index rebuilding, updating statistics, and cleaning up old data.|
-| **Monitoring and Alerts**| Set up monitoring and alerts to notify you when free space falls below your defined thresholds. Use Azure Monitor and SQL Insights for comprehensive monitoring.|
+| **Regular Maintenance**  | Plan statistics, index, and data-lifecycle maintenance based on measured workload needs.|
+| **Monitoring and Alerts**| Set up service-appropriate Azure Monitor metrics and alerts for capacity and workload symptoms.|
 | **Backup and Recovery**  | Ensure you have a robust backup and recovery strategy in place to prevent data loss and minimize downtime.|
 
 ## Relational Databases
@@ -119,7 +119,7 @@ graph TD
 
 ### SQL Server on Azure Virtual Machines
 
-> Click here for additional information on this topic [Azure SQL Managed Instance: Freeing Up Unused Space - Overview](./relational/2_sql-az-vm.md)
+> Click here for additional information on this topic [SQL Server on Azure VMs: Freeing Up Unused Space - Overview](./relational/2_sql-az-vm.md)
 
 ### Azure Database for PostgreSQL
 

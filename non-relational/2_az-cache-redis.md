@@ -23,7 +23,7 @@ Last updated: 2025-07-16
 
 ## Data Eviction Policies
 
-> Use eviction policies to manage memory usage. Configure eviction policies in Redis configuration:
+> Select an eviction policy based on whether keys can safely be evicted. `allkeys-lru` can evict any key, including keys without a TTL. Configure the supported setting for your tier; review [memory management guidance](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-best-practices-memory-management). Example setting:
 
  ```
  maxmemory-policy allkeys-lru
@@ -31,11 +31,7 @@ Last updated: 2025-07-16
 
 ## Monitoring and Maintenance
 
-> Regularly monitor and maintain cache performance. Use Azure Monitor to set up alerts and monitor performance metrics. Example:
-
- ```
- az monitor metrics alert create --name "HighMemoryUsage" --resource-group "MyResourceGroup" --scopes "/subscriptions/{subscription-id}/resourceGroups/{resource-group}/providers/Microsoft.Cache/Redis/{cache-name}" --condition "avg memory_usage_percentage > 80" --description "Alert when memory usage exceeds 80%"
- ```
+> Use Azure Monitor to alert on supported metrics such as used memory and evicted keys, and monitor cache misses and backing-service load. Metric names, dimensions, and availability vary by resource type and tier; consult the [Azure Cache for Redis metric reference](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-cache-redis-metrics) or the separate [Azure Managed Redis metric reference](https://learn.microsoft.com/en-us/azure/redis/monitor-cache-reference).
 
 <!-- START BADGE -->
 <div align="center">

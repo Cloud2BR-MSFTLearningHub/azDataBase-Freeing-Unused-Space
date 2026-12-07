@@ -37,6 +37,11 @@ flowchart TB
 !!! warning
     The repository includes `DBCC SHRINKFILE` and `DBCC SHRINKDATABASE` examples for learning. Do not schedule them as blanket recurring maintenance. Consult [Azure SQL file-space guidance](https://learn.microsoft.com/azure/azure-sql/database/file-space-manage) and your service's current documentation before use.
 
+Reclaiming space inside a PostgreSQL or MySQL flexible server does not reduce
+its provisioned storage. Decreasing provisioned storage is not supported for
+[PostgreSQL](https://learn.microsoft.com/en-us/azure/postgresql/scale/how-to-scale-storage-size)
+or [MySQL](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-limitations).
+
 ## Useful source scripts
 
 - [Database size and space usage](https://github.com/Cloud2BR-MSFTLearningHub/azDataBase-Freeing-Unused-Space/blob/main/relational/1_az-sql-mi/src-samples/DatabaseSize_SpaceUsage.sql)

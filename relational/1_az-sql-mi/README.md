@@ -10,9 +10,12 @@ Last updated: 2025-07-16
 
 For Azure SQL Managed Instance, consider these strategies:
 
+> [!WARNING]
+> Shrinking is not routine maintenance. It can block workloads, consume resources, increase index fragmentation, and lead to regrowth. Test, retain appropriate headroom, and monitor a targeted operation only when there is a specific need. See [DBCC SHRINKFILE](https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-shrinkfile-transact-sql) and [index maintenance guidance](https://learn.microsoft.com/en-us/sql/relational-databases/indexes/reorganize-and-rebuild-indexes).
+
 > - DBCC SHRINKFILE: Shrinks a specific database file by moving data pages and reducing the file size. <br/>
 > - DBCC SHRINKFILE (TRUNCATEONLY): Releases unused space at the end of a specific file without moving data pages.
-> - DBCC SHRINKDATABASE: Shrinks all data and log files in a database by moving data pages and reducing the overall size. <br/>
+> - DBCC SHRINKDATABASE: Attempts to shrink data and log files, subject to their respective allocation and log-reuse constraints. <br/>
 
 <details>
 <summary><b> List of References </b> (Click to expand)</summary>
@@ -51,13 +54,14 @@ For Azure SQL Managed Instance, consider these strategies:
 
 ### Detailed Space Usage by File
 
-> This query provides detailed information about each file, including the file name, type, growth settings, and more. Click [here view a Detailed Space Usage by File sample script](./src-samples/DetailedSpaceUsage_byFile.sql)
+> This query reports data-file allocation, usage, and growth settings. A null maximum size denotes `max_size = -1`, subject to service limits; a zero growth setting means autogrowth is disabled. See the [data-file sample](./src-samples/DetailedSpaceUsage_byFile.sql). Log usage requires a separate DMV.
 
 | **Category**       | **Recommendation**                                                                                                                                                                                                 |
 |--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **LOG Files**      | - **Free Space**: Maintain at least 25-30% free space in your log files. This ensures there is enough room for transaction logs to grow and prevents the database from running out of space during peak operations.<br>- **Monitoring**: Use the `sys.dm_db_log_space_usage`. Regularly check the percentage of log space used to avoid unexpected issues.<br>- **Maintenance**: Regularly back up your transaction logs to truncate inactive portions and free up space. |
-| **ROWS (Data Files)** | - **Free Space**: Aim to keep around 20-25% free space in your data files. This allows for growth and helps avoid performance issues related to frequent auto-growth events.<br>- **Auto-Growth Settings**: Configure auto-growth settings appropriately to avoid frequent small growths. Setting a fixed size for growth (e.g., 500 MB or 1 GB) is often better than a percentage-based growth.<br>- **Monitoring**: Use the `sys.database_files` view to monitor the size and free space of your data files. |
-| **FILESTREAM Data** | - **Free Space**: Ensure there is sufficient free space on the disk where the FILESTREAM data is stored. A good rule of thumb is to keep at least 20% free space.<br>- **Disk Monitoring**: Regularly monitor the disk space and set up alerts to notify you when free space falls below a certain threshold.<br>- **Maintenance**: Regularly clean up old or unused FILESTREAM data to free up space. |
+| **LOG files** | Size headroom for the workload and monitor `sys.dm_db_log_space_usage` and log reuse waits. SQL Managed Instance manages [automatic transaction log backups](https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/automated-backups-overview); investigate blockers to truncation rather than assuming a backup will always truncate the log. |
+| **ROWS (data files)** | Size headroom and autogrowth for expected growth and maintenance. Monitor allocated and used data-file space and instance storage capacity. |
+
+FILESTREAM and FileTable are [not supported on SQL Managed Instance](https://learn.microsoft.com/en-us/data-migration/sql-server/managed-instance/assessment-rules).
 
 <div align="center">
   <img width="1100" alt="image" src="https://github.com/user-attachments/assets/b6ca6507-668c-427c-b01a-6a66e7e0fedd" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>
@@ -65,12 +69,12 @@ For Azure SQL Managed Instance, consider these strategies:
 
 ### Space Usage by Table
 
-> This query provides information about space usage at the table level, including the number of rows, reserved space, data space, index space, and unused space. Will iterate through all tables in your database and execute sp_spaceused for each one. Click [here view a Space Usage by Table sample script](./src-samples/SpaceUsage_byTable.sql)
+> This query reports approximate row counts and reserved, used, and unused space by table using partition statistics. See the [table-space sample](./src-samples/SpaceUsage_byTable.sql).
 
 | **Aspect**            | **Recommendation**|
 |-----------------------|---------------------------------------------------|
-| **Free Space**        | Maintain around 20-25% free space in your data files to accommodate table growth.|
-| **Index Maintenance** | Regularly rebuild or reorganize indexes to optimize performance and reclaim space. Fragmented indexes can lead to inefficient space usage.|
+| **Free Space**        | Plan data-file headroom based on actual growth and maintenance needs.|
+| **Index Maintenance** | Rebuild or reorganize only when workload measurements justify the resource cost.|
 | **Partitioning**      | Consider partitioning large tables to improve manageability and performance. This can also help in efficiently managing space.|
 | **Archiving**         | Implement an archiving strategy for old or infrequently accessed data. This can free up space and improve performance for active data.|
 | **Compression**       | Use data compression techniques to reduce the size of tables and indexes. SQL Server supports row and page compression, which can significantly reduce space usage.|
@@ -89,7 +93,7 @@ For Azure SQL Managed Instance, consider these strategies:
 
 ### Database Size and Space Usage
 
-> This query provides an overview of the database size and space usage, including the total size, used space, and free space.  Click [here view a Database Size and Space Usage sample script](./src-samples/DatabaseSize_SpaceUsage.sql)
+> This query summarizes allocated, used, and free space in data files only. It excludes transaction log files. See the [data-file summary](./src-samples/DatabaseSize_SpaceUsage.sql).
 
 <div align="center">
   <img width="1100" alt="image" src="https://github.com/user-attachments/assets/bd6cbfa5-aec0-48d6-a8dc-440023bca0d0" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>
@@ -97,7 +101,7 @@ For Azure SQL Managed Instance, consider these strategies:
 
 ### Filegroup Space Usage
 
-> This query provides information about space usage by filegroups, including the filegroup name, total size, used space, and free space. Click [here view a Filegroup Space Usage sample script](./src-samples/Filegroup_SpaceUsage.sql)
+> This query summarizes data-file allocation and usage by filegroup. See the [filegroup sample](./src-samples/Filegroup_SpaceUsage.sql). Screenshots below show historical output and may differ from the current scripts.
 
 <div align="center">
   <img width="1100" alt="image" src="https://github.com/user-attachments/assets/a7dce4f9-f32e-4b7e-bd92-d4709bd0ed7b" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>
@@ -105,10 +109,7 @@ For Azure SQL Managed Instance, consider these strategies:
 
 ## Shrink the Database File
 
-> [!TIP]
-> Shrink files in parallel by opening multiple database sessions and running the `DBCC SHRINKFILE` command on each session with a different `file_id` value.
-
-> Shrink the database file to reclaim unused space
+> Consider a targeted file shrink only after assessing the need and the workload impact. Concurrency increases resource pressure; plan and test it carefully.
 
 | **Command**                      | **Description**                                                                 | **Syntax**                                                                                   | **Example**                                                                                   |
 |----------------------------------|---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
@@ -134,20 +135,20 @@ DBCC SHRINKFILE (1);
 
   > If you don't move the pages, the space within the file might not be optimized because the data pages could be scattered throughout the file, leaving gaps of unused space in between. This can lead to fragmentation, where the data is not stored contiguously, potentially affecting performance. In this case, the free space at the end is released, but the data pages remain scattered, which might not be optimal for performance.
 
-- After `DBCC SHRINKFILE (file_id, target_size_in_MB)`: In this case, the data pages are moved to fill the gaps, and the file is shrunk to the target size, eliminating free space.
+- After `DBCC SHRINKFILE (file_id, target_size_in_MB)`: Data pages can be moved toward the beginning of the file to attempt to reach the target; some free space can remain.
 
-    > The `target_percent_free_space`: parameter `defines the desired final size of the file after the shrink operation`. It indicates the final size in megabytes. For instance, setting target_size_in_MB to 2000 will reduce the file to 2000 MB. 
+    > `target_size_in_MB` is a requested file size in MB, not a percentage or a guarantee: allocated pages and other constraints can prevent reaching the target.
 
     | $${\color{red}\text{Data Page}}$$ | $${\color{red}\text{Data Page}}$$ | $${\color{red}\text{Data Page}}$$ |
 
 > [!IMPORTANT]
 >
 > - After each shrink operation, monitor the file size and fragmentation. <br/>
-> - Repeat the shrinking process in increments until you reach your desired target size.
+> - Stop or adjust the operation if workload impact exceeds the agreed limits; retain space for expected growth.
 
 ## Monitor the Shrink Operation
 
-> While the shrink operation is running, you can monitor for any blocking operations that might be affecting the process. Click [here view a Monitor the Shrink Operation sample script](./src-samples/DatabaseSize_SpaceUsage.sql)
+> While the shrink operation is running, you can monitor for blocking operations. See the [blocking diagnostic sample](./src-samples/Monitor_ShrinkOperation.sql).
 
 <img width="350" alt="image" src="https://github.com/user-attachments/assets/0d724ca6-8ac1-478b-820d-7ae124af8937" />
 
@@ -186,7 +187,7 @@ DBCC SHRINKFILE (1);
   
   | $${\color{red}\text{Data Page}}$$ | $${\color{red}\text{Data Page}}$$ | $${\color{green}\text{Free Space}}$$ | $${\color{red}\text{Data Page}}$$ | $${\color{green}\text{Free Space}}$$ | $${\color{green}\text{Free Space}}$$ |
   
-  After `DBCC SHRINKDATABASE (database_name, target_percent_free_space)`: The data pages are moved to reduce fragmentation, and the file is shrunk to maintain a small percentage of free space.
+  After `DBCC SHRINKDATABASE (database_name, target_percent_free_space)`: Data pages can be moved to reclaim space. Shrink can increase index fragmentation; the requested free percentage is a target, not a guaranteed result.
   
   | $${\color{red}\text{Data Page}}$$ | $${\color{red}\text{Data Page}}$$ | $${\color{red}\text{Data Page}}$$ | $${\color{green}\text{Free Space}}$$ |
 
@@ -206,7 +207,7 @@ DBCC SHRINKFILE (1);
 
 ## Removing Unused Indexes
 
-> Identify and remove indexes that are not being used.
+> Investigate potentially unused indexes before considering removal. Usage counters can reset, may not cover a full business cycle, and do not by themselves establish that an index is safe to drop. Account for constraints and write and read workloads.
 
  ```sql
  SELECT * FROM sys.dm_db_index_usage_stats WHERE user_seeks = 0 AND user_scans = 0 AND user_lookups = 0;
@@ -229,7 +230,7 @@ DBCC SHRINKFILE (1);
 | Type of Fragmentation | Definition | Cause | Impact | Example |
 |-----------------------|------------|-------|--------|---------|
 | **Internal Fragmentation** | Unused space within index pages. | Typically caused by page splits, where a page is only partially filled after an insert or update operation. | Leads to wasted space and can reduce the efficiency of data storage. | A page split occurs when a new row is inserted into a full page, causing SQL Server to split the page into two, each partially filled. |
-| **External Fragmentation** | Logical order of pages does not match the physical order on the disk. | Caused by frequent inserts, updates, and deletes that result in pages being out of order. | Causes the disk head to move more frequently, slowing down data access and increasing I/O operations. | When rows are inserted or updated, they may be placed in different physical locations, causing the logical sequence of pages to be disrupted. |
+| **External Fragmentation** | Logical order of pages does not match their physical order. | Page splits and data modifications. | May affect scan efficiency; impact depends on workload and storage. | Pages of a leaf-level index become logically out of order. |
 
 ### Measuring Fragmentation
 
@@ -254,7 +255,7 @@ Key Metrics:
 
 ### Automating Maintenance in Azure SQL Managed Instance
 
-1. **Analyze Fragmentation**:  Use the following query to get detailed fragmentation information. Click [here view a Automating Maintenance in Azure SQL Managed Instance sample script](./src-samples/Analyze_Fragmentation.sql)
+1. **Analyze Fragmentation**: The [fragmentation sample](./src-samples/Analyze_Fragmentation.sql) uses `LIMITED` mode; interpret its results and permissions according to [Microsoft's DMV documentation](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-db-index-physical-stats-transact-sql). It is a diagnostic query, not an automated maintenance job.
 
     <div align="center">
       <img width="1100" alt="image" src="https://github.com/user-attachments/assets/78a0afbb-c110-4a66-8ebd-0c79ef30485f" style="border: 2px solid #4CAF50; border-radius: 5px; padding: 5px;"/>

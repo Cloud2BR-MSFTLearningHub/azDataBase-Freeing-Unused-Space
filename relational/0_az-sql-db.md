@@ -22,7 +22,7 @@ Last updated: 2025-07-16
 
 ## Shrinking the Database
 
->This helps reclaim unused space. Use the command:
+> Shrinking is not routine maintenance. It can cause blocking, resource pressure, and index fragmentation, and files may immediately regrow. Measure allocated versus used space, preserve growth headroom, test and monitor the operation, and consult [Azure SQL Database file-space guidance](https://learn.microsoft.com/en-us/azure/azure-sql/database/file-space-manage) before proceeding. The following is an illustrative database-wide command, not a default recommendation:
 
    ```sql
    DBCC SHRINKDATABASE (YourDatabaseName, 10);
@@ -38,7 +38,7 @@ Last updated: 2025-07-16
 
 ## Data Compression
 
-> Apply `PAGE` or `ROW` compression to reduce storage costs and improve performance. For example:
+> Evaluate `PAGE` or `ROW` compression against workload, CPU, tier support, and allocated storage; savings and performance improvements are not guaranteed. For example:
 
    ```sql
    ALTER TABLE YourTableName REBUILD WITH (DATA_COMPRESSION = PAGE);
@@ -46,7 +46,7 @@ Last updated: 2025-07-16
 
 ## Index Optimization
 
-> Regularly rebuild or reorganize indexes to maintain query performance:
+> Evaluate index maintenance using workload measurements rather than rebuilding all indexes on a fixed schedule. This example can be resource-intensive:
 
    ```sql
    ALTER INDEX ALL ON YourTableName REBUILD;
@@ -54,7 +54,7 @@ Last updated: 2025-07-16
 
 ## Partitioning Tables
 
-> Split large tables into partitions to improve manageability and performance:
+> Partitioning can help manage large tables when justified by the workload. The following only creates a partition function; a complete design also requires a partition scheme and a suitable table or index:
 
    ```sql
    CREATE PARTITION FUNCTION MyPartitionFunction (datetime) AS RANGE LEFT FOR VALUES ('2023-01-01', '2024-01-01');

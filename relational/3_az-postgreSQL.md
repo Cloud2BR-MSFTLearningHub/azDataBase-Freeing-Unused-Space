@@ -8,7 +8,9 @@ Last updated: 2025-07-16
 
 ----------
 
-> To maintain SQL Server on Azure VMs, you can:
+> For Azure Database for PostgreSQL flexible server, consider the following approaches after measuring the workload and testing recovery:
+
+> Standard `VACUUM` makes dead-tuple space reusable within the database but does not necessarily return it to the operating system. `VACUUM FULL` rewrites a table and requires an exclusive lock; see [autovacuum guidance](https://learn.microsoft.com/en-us/azure/postgresql/troubleshoot/how-to-autovacuum-tuning). Reclaiming database space does not decrease provisioned server storage, which [cannot be scaled down](https://learn.microsoft.com/en-us/azure/postgresql/scale/how-to-scale-storage-size).
 
 <details>
 <summary><b>Table of Content </b> (Click to expand)</summary>
@@ -29,7 +31,7 @@ Last updated: 2025-07-16
 
 ## Index Optimization
 
-> Regularly rebuild or reorganize indexes to maintain performance:
+> Evaluate reindexing only when measurements justify it; consider locking, disk headroom, and the supported PostgreSQL version. For example:
 
  ```sql
  REINDEX TABLE YourTableName;
