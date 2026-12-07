@@ -21,6 +21,8 @@ flowchart TB
 | Azure Managed Instance for Apache Cassandra | Data model, partition sizing, TTL and retention, tombstone behavior, compaction, repair, and capacity planning. | [Azure Managed Instance for Apache Cassandra](https://github.com/Cloud2BR-MSFTLearningHub/azDataBase-Freeing-Unused-Space/blob/main/non-relational/1_az-mi-apache-cassandra.md) |
 | Azure Cache for Redis | Key expiry, eviction policy, memory pressure, hit rate, eviction rate, and cache-miss effects on backing services. | [Azure Cache for Redis](https://github.com/Cloud2BR-MSFTLearningHub/azDataBase-Freeing-Unused-Space/blob/main/non-relational/2_az-cache-redis.md) |
 
+> **Azure Cache for Redis retirement:** Enterprise and Enterprise Flash retire March 31, 2027; Basic, Standard, and Premium retire September 30, 2028. Plan migration to Azure Managed Redis and check tier-specific requirements in [Microsoft's retirement FAQ](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq).
+
 ## Practical guidance
 
 - Use retention policies and TTL only after confirming legal, audit, business, and recovery requirements.

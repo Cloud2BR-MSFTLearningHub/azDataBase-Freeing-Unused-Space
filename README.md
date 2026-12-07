@@ -165,6 +165,8 @@ graph TD
 
 ### Azure Cache for Redis
 
+> **Azure Cache for Redis retirement:** Enterprise and Enterprise Flash retire March 31, 2027; Basic, Standard, and Premium retire September 30, 2028. Plan migration to Azure Managed Redis and check tier-specific requirements in [Microsoft's retirement FAQ](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq).
+
 > Click here for additional information on this topic [Azure Cache for Redis: Freeing Up Unused Space - Overview](./non-relational/2_az-cache-redis.md)
 
 <!-- START BADGE -->
